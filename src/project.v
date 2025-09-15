@@ -35,9 +35,8 @@ wire _unused = &{ena, uio_in};
 // ===== SPI =====
 
 // Shift waveform data in. MOSI only, no MISO or CS (so is it really SPI? IDK)
-// Keep it simple: SPI for wave data only, other pins for other things
+// Keep it simple: SPI for wave data only, other pins for other things.
 // For each of 8 time points, each output is on or off.
-// cs is used to (theoretically) run many AWGs in parallel.
 
 wire sclk;
 wire mosi;
@@ -57,20 +56,19 @@ always @(posedge clk) begin // SPI clock subordinate to system clock
     end else begin
         sclk_prev <= sclk;
         if (sclk_rising) begin
-            wave_data_input <= {wave_data_input, mosi};
+            wave_data_input <= {wave_data_input, mosi}; // shift in
         end
     end
 end
 
 // ===== Load data =====
 
-// We want the waveform generator to run continuously even when new data
-// is loaded in, so keep a secondary copy of waveform data and switch
-// loaded data into it in one go.
+// In order to let the waveform generator run continuously while also loading
+// new data, keep a secondary copy of waveform data, loaded from
+// the input data when load=1.
 
 wire load;
 assign load = ui_in[2];
-// manually find load edge
 reg [OUT_PINS*8-1:0] wave_data_active;
 always @(posedge clk) begin
     if (!rst_n) begin
@@ -86,39 +84,30 @@ end
 
 reg [7:0] wave_time; // unary counter to make output logic simple
 
-wire       div_2;
-reg        div_2_counter;
-reg        div_2_result;
-wire       div_4;
-reg  [1:0] div_4_counter;
-reg        div_4_result;
-wire       div_16;
-reg  [3:0] div_16_counter;
-reg        div_16_result;
-wire       div_256;
-reg  [7:0] div_256_counter;
-reg        div_256_result;
+wire div_2;
+wire div_4;
+wire div_16;
+wire div_256;
 assign div_2 = ui_in[4];
 assign div_4 = ui_in[5];
 assign div_16 = ui_in[6];
 assign div_256 = ui_in[7];
 
+reg [31:0] slowdown;
+
 always @(posedge clk) begin
     if (!rst_n) begin
         wave_time <= 8'b1;
-        div_2_counter <= 0;
-        div_2_result <= 0;
-        div_4_counter <= 0;
-        div_4_result <= 0;
-        div_16_counter <= 0;
-        div_16_result <= 0;
-        div_256_counter <= 0;
-        div_256_result <= 0;
+        slowdown <= 0;
     end else begin
-        if (wave_time == 8'b10000000) begin
-            wave_time <= 8'b1;
-        end else begin
-            wave_time <= wave_time << 1;
+        slowdown <= slowdown + 1;
+        if (slowdown > 'd1000) begin
+            slowdown <= 0;
+            if (wave_time == 8'b10000000) begin
+                wave_time <= 8'b1;
+            end else begin
+                wave_time <= wave_time << 1;
+            end
         end
 
         // Don't use frequency adjustment. Gives hold timing violation
@@ -145,6 +134,7 @@ always @(posedge clk) begin
 end
 
 // ===== Output data =====
+// When enable=1, each pin should output its data according to wave_time.
 
 wire enable;
 assign enable = ui_in[3];
@@ -158,8 +148,6 @@ wire [7:0] pin6_vals;
 wire [7:0] pin7_vals;
 assign {pin7_vals, pin6_vals, pin5_vals, pin4_vals,
         pin3_vals, pin2_vals, pin1_vals, pin0_vals} = wave_data_active;
-//assign {pin7_vals, pin6_vals, pin5_vals, pin4_vals,
-//        pin3_vals, pin2_vals, pin1_vals, pin0_vals} = wave_data_input;
 assign uo_out[0] = enable & |(pin0_vals & wave_time);
 assign uo_out[1] = enable & |(pin1_vals & wave_time);
 assign uo_out[2] = enable & |(pin2_vals & wave_time);
