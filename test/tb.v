@@ -30,7 +30,8 @@ module tb ();
   wire enable;
   wire load;
   reg [7:0] wave_time;
-
+  reg [31:0] slowdown;
+  reg [16:0] multiple;
 
 `ifdef GL_TEST
   wire VPWR = 1'b1;

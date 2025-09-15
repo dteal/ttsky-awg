@@ -37,6 +37,9 @@ tb.user_project.uo_out[7:0]
 tb.user_project.wave_data_input[63:0]
 tb.user_project.pin0_vals[7:0]
 tb.user_project.pin1_vals[7:0]
-tb.user_project.wave_time[7:0]
 tb.user_project.enable
 tb.user_project.load
+tb.user_project.wave_time[7:0]
+tb.user_project.slowdown[31:0]
+tb.user_project.multiple[16:0]
+

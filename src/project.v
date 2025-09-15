@@ -33,7 +33,6 @@ assign uio_oe  = 0;
 wire _unused = &{ena, uio_in};
 
 // ===== SPI =====
-
 // Shift waveform data in. MOSI only, no MISO or CS (so is it really SPI? IDK)
 // Keep it simple: SPI for wave data only, other pins for other things.
 // For each of 8 time points, each output is on or off.
@@ -62,7 +61,6 @@ always @(posedge clk) begin // SPI clock subordinate to system clock
 end
 
 // ===== Load data =====
-
 // In order to let the waveform generator run continuously while also loading
 // new data, keep a secondary copy of waveform data, loaded from
 // the input data when load=1.
@@ -81,6 +79,12 @@ always @(posedge clk) begin
 end
 
 // ===== Waveform clock =====
+// The waveform output is governed by clk.
+// It already takes 8 clock cycles to output the provided data.
+// Provide a way to optionally slow the clock down further to meet
+// any given frequency. Let's not worry too much about precision now;
+// provide stackable 2x, 4x, 16x, and 256x slowdowns (clock dividers).
+// This means slowest speed is 8*2*4*16*256 = 262k x slower than clk.
 
 reg [7:0] wave_time; // unary counter to make output logic simple
 
@@ -92,46 +96,25 @@ assign div_2 = ui_in[4];
 assign div_4 = ui_in[5];
 assign div_16 = ui_in[6];
 assign div_256 = ui_in[7];
-wire [16:0] multiple;
-assign multiple = (div_2 ? 1 : 2) * (div_4 ? 4 : 1) *
+reg [31:0] slowdown; // counter to track slowdown
+wire [16:0] multiple; // how much to slow down by
+assign multiple = (div_2 ? 2 : 1) * (div_4 ? 4 : 1) *
                   (div_16 ? 16 : 1) * (div_256 ? 256 : 1);
-reg [31:0] slowdown;
 
 always @(posedge clk) begin
     if (!rst_n) begin
         wave_time <= 8'b1;
-        slowdown <= 0;
+        slowdown <= 1;
     end else begin
         slowdown <= slowdown + 1;
         if (slowdown >= multiple) begin
-            slowdown <= 0;
+            slowdown <= 1; // reset to 1 to get cycle length 1 at multiple=1
             if (wave_time == 8'b10000000) begin
                 wave_time <= 8'b1;
             end else begin
                 wave_time <= wave_time << 1;
             end
         end
-
-        // Don't use frequency adjustment. Gives hold timing violation
-        /*
-        div_2_counter <= div_2_counter + 1;
-        div_2_result <= div_2 ? (div_2_counter==0) : clk;
-        div_4_counter <= div_4_counter + div_2_result;
-        div_4_result <= div_4 ? (div_4_counter==0) : div_2_result;
-        div_16_counter <= div_16_counter + div_4_result;
-        div_16_result <= div_16 ? (div_16_counter==0) : div_4_result;
-        div_256_counter <= div_256_counter + div_16_result;
-        div_256_result <= div_256 ? (div_256_counter==0) : div_16_result;
-
-        // increment output time
-        if (div_256_result == 1) begin
-            if (wave_time == 8'b10000000) begin
-                wave_time <= 8'b1;
-            end else begin
-                wave_time <= wave_time << 1;
-            end
-        end
-        */
     end
 end
 

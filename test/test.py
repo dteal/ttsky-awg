@@ -27,9 +27,9 @@ async def test_project(dut):
 
     # SPI shift in all ones, keeping load and enable high
     for _ in range(64):
-        dut.ui_in.value = 0b00001010
+        dut.ui_in.value = 0b00001110
         await ClockCycles(dut.clk, 1)
-        dut.ui_in.value = 0b00001011
+        dut.ui_in.value = 0b00001111
         await ClockCycles(dut.clk, 1)
 
     await ClockCycles(dut.clk, 16)
