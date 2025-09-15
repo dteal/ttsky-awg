@@ -57,7 +57,7 @@ always @(posedge clk) begin // SPI clock subordinate to system clock
     end else begin
         sclk_prev <= sclk;
         if (sclk_rising) begin
-            wave_data_input <= {wave_data_input << 1, mosi};
+            wave_data_input <= {wave_data_input, mosi};
         end
     end
 end
@@ -103,7 +103,6 @@ reg        div_16_result;
 wire       div_256;
 reg  [7:0] div_256_counter;
 reg        div_256_result;
-
 assign div_2 = ui_in[4];
 assign div_4 = ui_in[5];
 assign div_16 = ui_in[6];
@@ -121,6 +120,14 @@ always @(posedge clk) begin
         div_256_counter <= 0;
         div_256_result <= 0;
     end else begin
+        if (wave_time == 8'b10000000) begin
+            wave_time <= 8'b1;
+        end else begin
+            wave_time <= wave_time << 1;
+        end
+
+        // Don't use frequency adjustment. Gives hold timing violation
+        /*
         div_2_counter <= div_2_counter + 1;
         div_2_result <= div_2 ? (div_2_counter==0) : clk;
         div_4_counter <= div_4_counter + div_2_result;
@@ -138,6 +145,7 @@ always @(posedge clk) begin
                 wave_time <= wave_time << 1;
             end
         end
+        */
     end
 end
 
@@ -153,10 +161,8 @@ wire [7:0] pin4_vals;
 wire [7:0] pin5_vals;
 wire [7:0] pin6_vals;
 wire [7:0] pin7_vals;
-assign {pin0_vals, pin1_vals, pin2_vals, pin3_vals,
-        pin4_vals, pin5_vals, pin6_vals, pin7_vals} = wave_data_input;
-//assign {pin0_vals, pin1_vals, pin2_vals, pin3_vals,
-//        pin4_vals, pin5_vals, pin6_vals, pin7_vals} = wave_data_active;
+assign {pin7_vals, pin6_vals, pin5_vals, pin4_vals,
+        pin3_vals, pin2_vals, pin1_vals, pin0_vals} = wave_data_input;
 assign uo_out[0] = enable & |(pin0_vals & wave_time);
 assign uo_out[1] = enable & |(pin1_vals & wave_time);
 assign uo_out[2] = enable & |(pin2_vals & wave_time);

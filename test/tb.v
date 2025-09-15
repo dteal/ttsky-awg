@@ -22,6 +22,15 @@ module tb ();
   wire [7:0] uo_out;
   wire [7:0] uio_out;
   wire [7:0] uio_oe;
+
+  // Custom: wire up internal registers
+  reg [63:0] wave_data_input;
+  wire [7:0] pin0_vals;
+  wire [7:0] pin1_vals;
+  wire enable;
+  reg [7:0] wave_time;
+
+
 `ifdef GL_TEST
   wire VPWR = 1'b1;
   wire VGND = 1'b0;

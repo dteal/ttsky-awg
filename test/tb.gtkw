@@ -26,14 +26,16 @@ tb.user_project.rst_n
 @22
 tb.user_project.ui_in[7:0]
 @200
--Bidirectional Pins
-@22
-tb.user_project.uio_in[7:0]
-tb.user_project.uio_oe[7:0]
-tb.user_project.uio_out[7:0]
-@200
 -Output Pins
 @22
 tb.user_project.uo_out[7:0]
 [pattern_trace] 1
 [pattern_trace] 0
+@200
+-Custom
+@22
+tb.user_project.wave_data_input[63:0]
+tb.user_project.pin0_vals[7:0]
+tb.user_project.pin1_vals[7:0]
+tb.user_project.wave_time[7:0]
+tb.user_project.enable
