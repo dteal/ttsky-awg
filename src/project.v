@@ -48,7 +48,7 @@ reg sclk_prev;
 wire sclk_rising;
 assign sclk_rising = sclk & !sclk_prev;
 // stored data
-localparam OUT_PINS = 8;
+localparam OUT_PINS = 4;
 reg [OUT_PINS*8-1:0] wave_data_input;
 always @(posedge clk) begin // SPI clock subordinate to system clock
     if (!rst_n) begin
@@ -141,18 +141,6 @@ always @(posedge clk) begin
     end
 end
 
-wire enable;
-assign enable = ui_in[3];
-assign uo_out[0] = enable;
-assign uo_out[1] = enable;
-assign uo_out[2] = enable;
-assign uo_out[3] = enable;
-assign uo_out[4] = enable;
-assign uo_out[5] = enable;
-assign uo_out[6] = enable;
-assign uo_out[7] = enable;
-
-/*
 // ===== Output data =====
 
 wire enable;
@@ -161,21 +149,20 @@ wire [7:0] pin0_vals;
 wire [7:0] pin1_vals;
 wire [7:0] pin2_vals;
 wire [7:0] pin3_vals;
-wire [7:0] pin4_vals;
+/*wire [7:0] pin4_vals;
 wire [7:0] pin5_vals;
 wire [7:0] pin6_vals;
-wire [7:0] pin7_vals;
-assign {pin0_vals, pin1_vals, pin2_vals, pin3_vals,
-        pin4_vals, pin5_vals, pin6_vals, pin7_vals} = wave_data_active;
+wire [7:0] pin7_vals;*/
+//assign {pin0_vals, pin1_vals, pin2_vals, pin3_vals,
+//        pin4_vals, pin5_vals, pin6_vals, pin7_vals} = wave_data_active;
+assign {pin0_vals, pin1_vals, pin2_vals, pin3_vals} = wave_data_active;
 assign uo_out[0] = enable & |(pin0_vals & wave_time);
 assign uo_out[1] = enable & |(pin1_vals & wave_time);
 assign uo_out[2] = enable & |(pin2_vals & wave_time);
 assign uo_out[3] = enable & |(pin3_vals & wave_time);
-assign uo_out[4] = enable & |(pin4_vals & wave_time);
-assign uo_out[5] = enable & |(pin5_vals & wave_time);
-assign uo_out[6] = enable & |(pin6_vals & wave_time);
-assign uo_out[7] = enable & |(pin7_vals & wave_time);
-
-*/
+assign uo_out[4] = 0;
+assign uo_out[5] = 0;
+assign uo_out[6] = 0;
+assign uo_out[7] = 0;
 
 endmodule
