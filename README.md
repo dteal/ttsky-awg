@@ -1,6 +1,10 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# Arbitrary Waveform Generator for Tiny Tapeout
+
+A project for the [Tiny Tapeout](https://tinytapeout.com/) SKY25a shuttle.
+
+This is a simple arbitary waveform generator that loads and streams data to digital outputs at a configurable frequency. To produce a complete waveform, analog circuitry must be connected to the outputs to implement an R-2R DAC, thermometer-coded DAC, or similar.
 
 - [Read the documentation for project](docs/info.md)
 
