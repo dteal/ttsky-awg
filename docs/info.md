@@ -15,7 +15,7 @@ The data is provided by an external microcontroller via SPI (`sclk` and `mosi`, 
 
 The output frequency is `clk` modulo the period 8 output counter, but there are four clock dividers available to slow the output waveform. These are 2x, 4x, 16x, and 256, stackable for up to 32768x division, not including the 8x division of the waveform.
 
-![block diagram]("drawing.png")
+![block diagram](drawing.png)
 
 ## How to test
 
