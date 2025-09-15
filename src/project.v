@@ -111,7 +111,7 @@ assign div_256 = ui_in[7];
 
 always @(posedge clk) begin
     if (!rst_n) begin
-        wave_time <= 0;
+        wave_time <= 8'b1;
         div_2_counter <= 0;
         div_2_result <= 0;
         div_4_counter <= 0;
@@ -131,16 +131,17 @@ always @(posedge clk) begin
         div_256_counter <= div_256_counter + div_16_result;
         div_256_result <= div_256 ? (div_256_counter==0) : div_16_result;
         */
-        div_256_result <= clk;
+        //div_256_result <= clk;
 
         // increment output time
-        if (div_256_result == 1) begin
-            if (wave_time == 8'b10000000) begin
-                wave_time <= 8'b1;
-            end else begin
-                wave_time <= wave_time << div_256_result;
-            end
+        //if (div_256_result == 1) begin
+        if (wave_time == 8'b10000000) begin
+            wave_time <= 8'b1;
+        end else begin
+            //wave_time <= wave_time << div_256_result;
+            wave_time <= wave_time << 1;
         end
+        //end
     end
 end
 
@@ -160,21 +161,13 @@ assign {pin0_vals, pin1_vals, pin2_vals, pin3_vals,
         pin4_vals, pin5_vals, pin6_vals, pin7_vals} = wave_data_input;
 //assign {pin0_vals, pin1_vals, pin2_vals, pin3_vals,
 //        pin4_vals, pin5_vals, pin6_vals, pin7_vals} = wave_data_active;
-/*assign uo_out[0] = enable & |(pin0_vals & wave_time);
+assign uo_out[0] = enable & |(pin0_vals & wave_time);
 assign uo_out[1] = enable & |(pin1_vals & wave_time);
 assign uo_out[2] = enable & |(pin2_vals & wave_time);
 assign uo_out[3] = enable & |(pin3_vals & wave_time);
 assign uo_out[4] = enable & |(pin4_vals & wave_time);
 assign uo_out[5] = enable & |(pin5_vals & wave_time);
 assign uo_out[6] = enable & |(pin6_vals & wave_time);
-assign uo_out[7] = enable & |(pin7_vals & wave_time);*/
-assign uo_out[0] = |(pin0_vals);
-assign uo_out[1] = |(pin1_vals);
-assign uo_out[2] = |(pin2_vals);
-assign uo_out[3] = |(pin3_vals);
-assign uo_out[4] = |(pin4_vals);
-assign uo_out[5] = |(pin5_vals);
-assign uo_out[6] = |(pin6_vals);
-assign uo_out[7] = |(pin7_vals);
+assign uo_out[7] = enable & |(pin7_vals & wave_time);
 
 endmodule
