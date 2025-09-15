@@ -92,7 +92,9 @@ assign div_2 = ui_in[4];
 assign div_4 = ui_in[5];
 assign div_16 = ui_in[6];
 assign div_256 = ui_in[7];
-
+wire [16:0] multiple;
+assign multiple = (div_2 ? 1 : 2) * (div_4 ? 4 : 1) *
+                  (div_16 ? 16 : 1) * (div_256 ? 256 : 1);
 reg [31:0] slowdown;
 
 always @(posedge clk) begin
@@ -101,7 +103,7 @@ always @(posedge clk) begin
         slowdown <= 0;
     end else begin
         slowdown <= slowdown + 1;
-        if (slowdown > 'd1000) begin
+        if (slowdown >= multiple) begin
             slowdown <= 0;
             if (wave_time == 8'b10000000) begin
                 wave_time <= 8'b1;
