@@ -6,40 +6,23 @@ A project for the [Tiny Tapeout](https://tinytapeout.com/) SKY25a shuttle.
 
 This is a simple arbitary waveform generator that loads and streams data to digital outputs at a configurable frequency. To produce a complete waveform, analog circuitry must be connected to the outputs to implement an R-2R DAC, thermometer-coded DAC, or similar.
 
-- [Read the documentation for project](docs/info.md)
+[Read the documentation here](docs/info.md)
 
-## What is Tiny Tapeout?
+## How it works
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+This projects implements a simple streaming arbitrary waveform generator. There are 8 digital output pins which need to be connected to an external R-2R ladder or similar in order to produce an analog waveform. These pins are cycled between 8 states, creating an arbitrary wave.
 
-To learn more and get started, visit https://tinytapeout.com.
+The data is provided by an external microcontroller via SPI (`sclk` and `mosi`, though `sclk` must be at least 2x slower than `clk`) into a shift register. The shift register data is loaded into an active register from which the wave is generated when `load` is high. Note this allows changing data when streaming. Output can be turned on or off with `enable`.
 
-## Set up your Verilog project
+The output frequency is `clk` modulo the period 8 output counter, but there are four clock dividers available to slow the output waveform. These are 2x, 4x, 16x, and 256, stackable for up to 32768x division, not including the 8x division of the waveform.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+![block diagram]("docs/drawing.png")
 
-The GitHub action will automatically build the ASIC files using [OpenLane](https://www.zerotoasiccourse.com/terminology/openlane/).
+## How to test
 
-## Enable GitHub actions to build the results page
+Ensure `rst_n` is high and begin by constantly toggling `clk` at a sufficiently high value (this is required for SPI to work). Next, use `sclk` and `mosi` to feed in waveform data equal to the number of time points (8) times the number of output pins (8), i.e., 64 bits total. Once data is loaded, raise the `load` pin to make the data active, and hold `enable` high to start output. The provided data should now be shown sequentially on output pins. Optionally hold frequency pins high to divide the clock signal.
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+## External hardware
 
-## Resources
+By itself, this circuit merely toggles its output pins. To create a single analog waveform, some sort of DAC circuitry needs to be attached to the output: an R-2R ladder, a monotonic string / thermometer-coded DAC, or similar.
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
