@@ -62,29 +62,6 @@ always @(posedge clk) begin // SPI clock subordinate to system clock
     end
 end
 
-wire load;
-assign load = ui_in[2];
-wire div_2;
-wire div_4;
-wire div_16;
-wire div_256;
-assign div_2 = ui_in[4];
-assign div_4 = ui_in[5];
-assign div_16 = ui_in[6];
-assign div_256 = ui_in[7];
-wire enable;
-assign enable = ui_in[3];
-assign uo_out[0] = enable;
-assign uo_out[1] = enable;
-assign uo_out[2] = enable;
-assign uo_out[3] = enable;
-assign uo_out[4] = enable;
-assign uo_out[5] = enable;
-assign uo_out[6] = enable;
-assign uo_out[7] = enable;
-
-/*
-
 // ===== Load data =====
 
 // We want the waveform generator to run continuously even when new data
@@ -164,6 +141,18 @@ always @(posedge clk) begin
     end
 end
 
+wire enable;
+assign enable = ui_in[3];
+assign uo_out[0] = enable;
+assign uo_out[1] = enable;
+assign uo_out[2] = enable;
+assign uo_out[3] = enable;
+assign uo_out[4] = enable;
+assign uo_out[5] = enable;
+assign uo_out[6] = enable;
+assign uo_out[7] = enable;
+
+/*
 // ===== Output data =====
 
 wire enable;
