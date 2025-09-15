@@ -27,14 +27,16 @@ async def test_project(dut):
 
     # SPI shift in all ones, keeping load and enable high
     for _ in range(64):
-        dut.ui_in.value = 0b00001110
+        dut.ui_in.value = 0b00001010
         await ClockCycles(dut.clk, 1)
-        dut.ui_in.value = 0b00001111
+        dut.ui_in.value = 0b00001011
         await ClockCycles(dut.clk, 1)
 
     await ClockCycles(dut.clk, 16)
-    dut.ui_in.value = 0b00000111 # enable off
-    await ClockCycles(dut.clk, 16)
+    dut.ui_in.value = 0b00000111 # enable off, load on
+    await ClockCycles(dut.clk, 8)
+    dut.ui_in.value = 0b00001111 # enable on, load on
+    await ClockCycles(dut.clk, 8)
 
     # The following assersion is just an example of how to check the output values.
     # Change it to match the actual expected output of your module:

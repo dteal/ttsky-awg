@@ -71,17 +71,12 @@ end
 wire load;
 assign load = ui_in[2];
 // manually find load edge
-reg load_prev;
-wire load_rising;
-assign load_rising = load & !load_prev;
 reg [OUT_PINS*8-1:0] wave_data_active;
 always @(posedge clk) begin
     if (!rst_n) begin
-        load_prev <= 1; // don't trigger when load held high through reset
         wave_data_active <= 0;
     end else begin
-        load_prev <= load;
-        if (load_rising) begin
+        if (load) begin
             wave_data_active <= wave_data_input;
         end
     end
@@ -162,7 +157,9 @@ wire [7:0] pin5_vals;
 wire [7:0] pin6_vals;
 wire [7:0] pin7_vals;
 assign {pin7_vals, pin6_vals, pin5_vals, pin4_vals,
-        pin3_vals, pin2_vals, pin1_vals, pin0_vals} = wave_data_input;
+        pin3_vals, pin2_vals, pin1_vals, pin0_vals} = wave_data_active;
+//assign {pin7_vals, pin6_vals, pin5_vals, pin4_vals,
+//        pin3_vals, pin2_vals, pin1_vals, pin0_vals} = wave_data_input;
 assign uo_out[0] = enable & |(pin0_vals & wave_time);
 assign uo_out[1] = enable & |(pin1_vals & wave_time);
 assign uo_out[2] = enable & |(pin2_vals & wave_time);

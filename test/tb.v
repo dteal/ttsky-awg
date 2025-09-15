@@ -28,6 +28,7 @@ module tb ();
   wire [7:0] pin0_vals;
   wire [7:0] pin1_vals;
   wire enable;
+  wire load;
   reg [7:0] wave_time;
 
 
