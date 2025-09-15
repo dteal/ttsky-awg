@@ -121,7 +121,6 @@ always @(posedge clk) begin
         div_256_counter <= 0;
         div_256_result <= 0;
     end else begin
-        /*
         div_2_counter <= div_2_counter + 1;
         div_2_result <= div_2 ? (div_2_counter==0) : clk;
         div_4_counter <= div_4_counter + div_2_result;
@@ -130,18 +129,15 @@ always @(posedge clk) begin
         div_16_result <= div_16 ? (div_16_counter==0) : div_4_result;
         div_256_counter <= div_256_counter + div_16_result;
         div_256_result <= div_256 ? (div_256_counter==0) : div_16_result;
-        */
-        //div_256_result <= clk;
 
         // increment output time
-        //if (div_256_result == 1) begin
-        if (wave_time == 8'b10000000) begin
-            wave_time <= 8'b1;
-        end else begin
-            //wave_time <= wave_time << div_256_result;
-            wave_time <= wave_time << 1;
+        if (div_256_result == 1) begin
+            if (wave_time == 8'b10000000) begin
+                wave_time <= 8'b1;
+            end else begin
+                wave_time <= wave_time << 1;
+            end
         end
-        //end
     end
 end
 
